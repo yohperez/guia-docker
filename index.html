@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docker — Guía Completa</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0D1117;
+    --bg2:       #161B22;
+    --bg3:       #21262D;
+    --border:    #30363D;
+    --blue:      #2496ED;
+    --cyan:      #00D4FF;
+    --cyan-dim:  rgba(0,212,255,0.12);
+    --green:     #3FB950;
+    --yellow:    #D29922;
+    --red:       #F85149;
+    --text:      #E6EDF3;
+    --text-dim:  #8B949E;
+    --text-muted:#484F58;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Inter', sans-serif;
+    --sidebar-w: 260px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  nav#sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo svg { flex-shrink: 0; }
+
+  .sidebar-logo-text {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 0.05em;
+  }
+
+  .sidebar-logo-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+
+  nav#sidebar ul {
+    list-style: none;
+    padding: 16px 0;
+    flex: 1;
+  }
+
+  nav#sidebar ul li a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 20px;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 13px;
+    font-family: var(--sans);
+    transition: color 0.15s, background 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  nav#sidebar ul li a:hover,
+  nav#sidebar ul li a.active {
+    color: var(--text);
+    background: var(--cyan-dim);
+    border-left-color: var(--cyan);
+  }
+
+  nav#sidebar ul li a .nav-icon {
+    font-size: 14px;
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .nav-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 14px 20px 4px;
+  }
+
+  /* ── MAIN ── */
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    max-width: 900px;
+    padding: 60px 52px 120px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    margin-bottom: 72px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-eyebrow::after {
+    content: '';
+    display: inline-block;
+    height: 1px;
+    width: 40px;
+    background: var(--cyan);
+    opacity: 0.4;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  .hero h1 span { color: var(--cyan); }
+
+  .hero-desc {
+    font-size: 17px;
+    color: var(--text-dim);
+    max-width: 560px;
+    line-height: 1.65;
+    margin-bottom: 32px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 72px;
+    scroll-margin-top: 32px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .section-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: rgba(36,150,237,0.12);
+    border: 1px solid rgba(36,150,237,0.25);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .section h2 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .section h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 32px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section h3::before {
+    content: '//';
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  p { color: var(--text-dim); margin-bottom: 14px; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 18px 0;
+    overflow: hidden;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-lang {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .code-lang::before {
+    content: '●';
+    color: var(--red);
+    font-size: 8px;
+  }
+
+  .code-lang span { color: var(--yellow); }
+
+  .copy-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .copy-btn:hover {
+    color: var(--cyan);
+    border-color: var(--cyan);
+    background: var(--cyan-dim);
+  }
+
+  .copy-btn.copied {
+    color: var(--green);
+    border-color: var(--green);
+    background: rgba(63,185,80,0.1);
+  }
+
+  .code-block pre {
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .code-block pre .prompt { color: var(--cyan); user-select: none; }
+  .code-block pre .cmd    { color: var(--blue); }
+  .code-block pre .flag   { color: var(--yellow); }
+  .code-block pre .str    { color: var(--green); }
+  .code-block pre .cmt    { color: var(--text-muted); font-style: italic; }
+  .code-block pre .kw     { color: #FF7B72; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .callout.info  { background: rgba(36,150,237,0.08); border: 1px solid rgba(36,150,237,0.22); }
+  .callout.warn  { background: rgba(210,153,34,0.08); border: 1px solid rgba(210,153,34,0.22); }
+  .callout.tip   { background: rgba(63,185,80,0.08);  border: 1px solid rgba(63,185,80,0.22);  }
+  .callout.danger{ background: rgba(248,81,73,0.08);  border: 1px solid rgba(248,81,73,0.22);  }
+
+  .callout-icon { font-size: 18px; line-height: 1; flex-shrink: 0; margin-top: 1px; }
+  .callout-text { font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+  .callout-text strong { color: var(--text); }
+
+  /* ── GRID CARDS ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+
+  .card:hover {
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+  }
+
+  .card-icon { font-size: 22px; margin-bottom: 10px; }
+  .card h4 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .card p { font-size: 13px; margin: 0; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; margin: 20px 0; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { background: var(--bg3); }
+  th { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-dim); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg3); color: var(--text); }
+  td code { font-family: var(--mono); font-size: 12px; background: var(--bg3); padding: 2px 6px; border-radius: 4px; color: var(--cyan); }
+
+  /* ── INLINE CODE ── */
+  code { font-family: var(--mono); font-size: 12.5px; background: var(--bg3); color: var(--cyan); padding: 2px 6px; border-radius: 4px; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 100px;
+    vertical-align: middle;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .badge.blue   { background: rgba(36,150,237,0.15); color: var(--blue); }
+  .badge.green  { background: rgba(63,185,80,0.15);  color: var(--green); }
+  .badge.yellow { background: rgba(210,153,34,0.15); color: var(--yellow); }
+
+  /* ── ARCH DIAGRAM ── */
+  .arch-diagram {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.9;
+    margin: 20px 0;
+  }
+
+  /* ── STEP LIST ── */
+  .steps { counter-reset: steps; list-style: none; margin: 18px 0; }
+  .steps li {
+    counter-increment: steps;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    content: counter(steps);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cyan);
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0,212,255,0.25);
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .steps li div { flex: 1; }
+  .steps li strong { display: block; color: var(--text); font-size: 14px; margin-bottom: 3px; }
+  .steps li span { font-size: 13px; color: var(--text-dim); }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-left: var(--sidebar-w);
+    border-top: 1px solid var(--border);
+    padding: 28px 52px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  footer a { color: var(--cyan); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ── SCROLL ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  @media (max-width: 768px) {
+    nav#sidebar { display: none; }
+    main, footer { margin-left: 0; padding: 32px 20px 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="6" fill="#2496ED" opacity="0.15"/>
+      <rect x="5" y="14" width="6" height="5" rx="1" fill="#2496ED"/>
+      <rect x="13" y="14" width="6" height="5" rx="1" fill="#2496ED"/>
+      <rect x="21" y="14" width="6" height="5" rx="1" fill="#2496ED"/>
+      <rect x="9" y="9" width="6" height="5" rx="1" fill="#00D4FF" opacity="0.7"/>
+      <rect x="17" y="9" width="6" height="5" rx="1" fill="#00D4FF" opacity="0.7"/>
+      <path d="M5 21 Q16 26 27 21" stroke="#2496ED" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="sidebar-logo-text">DOCKER</div>
+      <div class="sidebar-logo-sub">Guía Completa</div>
+    </div>
+  </div>
+
+  <ul>
+    <li class="nav-section-label">Fundamentos</li>
+    <li><a href="#intro" class="active"><span class="nav-icon">🐳</span> ¿Qué es Docker?</a></li>
+    <li><a href="#install"><span class="nav-icon">⚙️</span> Instalación</a></li>
+    <li><a href="#conceptos"><span class="nav-icon">📦</span> Conceptos clave</a></li>
+
+    <li class="nav-section-label">Imágenes y Contenedores</li>
+    <li><a href="#imagenes"><span class="nav-icon">🖼️</span> Imágenes</a></li>
+    <li><a href="#contenedores"><span class="nav-icon">📫</span> Contenedores</a></li>
+    <li><a href="#dockerfile"><span class="nav-icon">📄</span> Dockerfile</a></li>
+
+    <li class="nav-section-label">Redes y Volúmenes</li>
+    <li><a href="#redes"><span class="nav-icon">🔗</span> Redes</a></li>
+    <li><a href="#volumenes"><span class="nav-icon">💾</span> Volúmenes</a></li>
+
+    <li class="nav-section-label">Orquestación</li>
+    <li><a href="#compose"><span class="nav-icon">🎼</span> Docker Compose</a></li>
+    <li><a href="#registry"><span class="nav-icon">☁️</span> Registry / Hub</a></li>
+
+    <li class="nav-section-label">Referencia</li>
+    <li><a href="#cheatsheet"><span class="nav-icon">⚡</span> Cheat Sheet</a></li>
+    <li><a href="#buenas-practicas"><span class="nav-icon">✅</span> Buenas prácticas</a></li>
+  </ul>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Guía de referencia</div>
+    <h1>El mundo<br><span>Docker</span></h1>
+    <p class="hero-desc">De cero a producción. Contenedores, imágenes, redes, volúmenes, Compose y buenas prácticas explicados con ejemplos reales.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-val">9</div><div class="stat-label">Módulos</div></div>
+      <div class="stat"><div class="stat-val">50+</div><div class="stat-label">Comandos</div></div>
+      <div class="stat"><div class="stat-val">v26</div><div class="stat-label">Versión actual</div></div>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <section class="section" id="intro">
+    <div class="section-header">
+      <span class="section-tag">01</span>
+      <h2>¿Qué es Docker?</h2>
+    </div>
+
+    <p>Docker es una plataforma de <strong>contenedores</strong>: una forma de empaquetar una aplicación junto con todas sus dependencias —bibliotecas, configuración, runtime— en una unidad portátil y reproducible llamada <strong>contenedor</strong>.</p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">🧱</div>
+        <h4>Portable</h4>
+        <p>«Funciona en mi máquina» desaparece. El contenedor lleva su propio entorno.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <h4>Ligero</h4>
+        <p>Comparte el kernel del host. Arranca en milisegundos, no en minutos como una VM.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔒</div>
+        <h4>Aislado</h4>
+        <p>Cada contenedor tiene su propio sistema de ficheros, red y procesos.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔁</div>
+        <h4>Reproducible</h4>
+        <p>La misma imagen produce el mismo resultado en dev, staging y prod.</p>
+      </div>
+    </div>
+
+    <h3>VM vs Contenedor</h3>
+
+    <div class="arch-diagram">  <span style="color:#2496ED">[ VMs ]</span>                         <span style="color:#00D4FF">[ Contenedores ]</span>
+
+  ┌──────────┐  ┌──────────┐      ┌─────────┐  ┌─────────┐
+  │  App A   │  │  App B   │      │  App A  │  │  App B  │
+  ├──────────┤  ├──────────┤      ├─────────┤  ├─────────┤
+  │ Guest OS │  │ Guest OS │      │  libs   │  │  libs   │
+  ├──────────┴──┴──────────┤      ├─────────┴──┴─────────┤
+  │      Hypervisor        │      │    Docker Engine      │
+  ├────────────────────────┤      ├───────────────────────┤
+  │       Host OS          │      │        Host OS        │
+  └────────────────────────┘      └───────────────────────┘
+  ▲ GB por VM, boot lento         ▲ MB por contenedor, boot &lt;1s</div>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="section" id="install">
+    <div class="section-header">
+      <span class="section-tag">02</span>
+      <h2>Instalación</h2>
+    </div>
+
+    <h3>Linux (Ubuntu / Debian)</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">bash <span>· Ubuntu 22.04+</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="prompt">$</span> <span class="cmd">curl</span> <span class="flag">-fsSL</span> https://get.docker.com <span class="flag">-o</span> get-docker.sh
+<span class="prompt">$</span> <span class="cmd">sudo sh</span> get-docker.sh
+<span class="prompt">$</span> <span class="cmd">sudo usermod</span> <span class="flag">-aG</span> docker $USER  <span class="cmt"># sin sudo</span>
+<span class="prompt">$</span> <span class="cmd">newgrp</span> docker</pre>
+    </div>
+
+    <h3>macOS / Windows</h3>
+    <p>Descarga <strong>Docker Desktop</strong> desde <code>docker.com/products/docker-desktop</code>. Incluye Docker Compose, Kubernetes y un dashboard visual.</p>
+
+    <h3>Verificar instalación</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">bash <span>· verificación</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="prompt">$</span> <span class="cmd">docker</span> <span class="flag">--version</span>
+Docker version 26.1.4, build 5650f9b
+
+<span class="prompt">$</span> <span class="cmd">docker</span> run hello-world  <span class="cmt"># primer contenedor</span></pre>
+    </div>
+  </section>
+
+  <!-- CONCEPTOS -->
+  <section class="section" id="conceptos">
+    <div class="section-header">
+      <span class="section-tag">03</span>
+      <h2>Conceptos clave</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Concepto</th><th>Analogía</th><th>Descripción</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Image</code></td><td>Clase / Molde</td><td>Plantilla de solo lectura para crear contenedores</td></tr>
+          <tr><td><code>Container</code></td><td>Instancia</td><td>Proceso en ejecución basado en una imagen</td></tr>
+          <tr><td><code>Dockerfile</code></td><td>Receta</td><td>Script con instrucciones para construir una imagen</td></tr>
+          <tr><td><code>Volume</code></td><td>Disco externo</td><td>Almacenamiento persistente fuera del contenedor</td></tr>
+          <tr><td><code>Network</code></td><td>LAN virtual</td><td>Red que conecta contenedores entre sí</td></tr>
+          <tr><td><code>Registry</code></td><td>App Store</td><td>Repositorio de imágenes (Docker Hub, GHCR…)</td></tr>
+          <tr><td><code>Compose</code></td><td>Director</td><td>Orquesta múltiples servicios con un YAML</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="arch-diagram"><span style="color:#8B949E">// Flujo de vida de Docker</span>
+
+ Dockerfile ──► <span style="color:#2496ED">docker build</span> ──► <span style="color:#00D4FF">Image</span> ──► <span style="color:#2496ED">docker run</span> ──► <span style="color:#3FB950">Container</span>
+                                      │                              │
+                               <span style="color:#2496ED">docker push</span>                    Logs / Exec
+                                      │                              │
+                                <span style="color:#D29922">Registry</span>  ◄── <span style="color:#2496ED">docker pull</span> ──────────┘</div>
+  </section>
+
+  <!-- IMÁGENES -->
+  <section class="section" id="imagenes">
+    <div class="section-header">
+      <span class="section-tag">04</span>
+      <h2>Imágenes</h2>
+    </div>
+
+    <p>Una imagen es una <strong>pila de capas de solo lectura</strong>. Cada instrucción del Dockerfile genera una capa. Docker las cachea para builds más rápidos.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">bash <span>· gestión de imágenes</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="cmt"># Buscar en Docker Hub</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> search nginx
+
+<span class="cmt"># Descargar imagen</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> pull nginx:<span class="str">alpine</span>
+
+<span class="cmt"># Listar imágenes locales</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> images
+<span class="prompt">$</span> <span class="cmd">docker</span> image ls
+
+<span class="cmt"># Inspeccionar capas</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> history nginx:<span class="str">alpine</span>
+
+<span class="cmt"># Eliminar imagen</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> rmi nginx:<span class="str">alpine</span>
+
+<span class="cmt"># Limpiar imágenes sin usar</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> image prune <span class="flag">-a</span></pre>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">ℹ️</div>
+      <div class="callout-text"><strong>Tag latest:</strong> Cuando no especificas tag, Docker asume <code>:latest</code>. En producción siempre usa tags explícitos como <code>node:20-alpine</code> para builds reproducibles.</div>
+    </div>
+  </section>
+
+  <!-- CONTENEDORES -->
+  <section class="section" id="contenedores">
+    <div class="section-header">
+      <span class="section-tag">05</span>
+      <h2>Contenedores</h2>
+    </div>
+
+    <h3>Ciclo de vida</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">bash <span>· comandos esenciales</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="cmt"># Crear y arrancar</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> run <span class="flag">-d</span> <span class="flag">--name</span> mi-web <span class="flag">-p</span> 8080:80 nginx:<span class="str">alpine</span>
+<span class="cmt">#          │           │           └─ host:contenedor</span>
+<span class="cmt">#          │           └─ nombre</span>
+<span class="cmt">#          └─ detached (background)</span>
+
+<span class="cmt"># Ver contenedores activos</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> ps
+
+<span class="cmt"># Ver todos (incluidos parados)</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> ps <span class="flag">-a</span>
+
+<span class="cmt"># Ver logs</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> logs <span class="flag">-f</span> mi-web
+
+<span class="cmt"># Ejecutar comando dentro</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> exec <span class="flag">-it</span> mi-web sh
+
+<span class="cmt"># Parar / iniciar / eliminar</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> stop mi-web
+<span class="prompt">$</span> <span class="cmd">docker</span> start mi-web
+<span class="prompt">$</span> <span class="cmd">docker</span> rm mi-web
+
+<span class="cmt"># Parar y borrar en un paso</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> rm <span class="flag">-f</span> mi-web
+
+<span class="cmt"># Limpiar contenedores parados</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> container prune</pre>
+    </div>
+
+    <h3>Flags más usados en docker run</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Flag</th><th>Descripción</th><th>Ejemplo</th></tr></thead>
+        <tbody>
+          <tr><td><code>-d</code></td><td>Modo background (detached)</td><td><code>-d</code></td></tr>
+          <tr><td><code>-p</code></td><td>Mapeo de puertos host:contenedor</td><td><code>-p 3000:3000</code></td></tr>
+          <tr><td><code>-v</code></td><td>Montar volumen o carpeta</td><td><code>-v ./data:/app/data</code></td></tr>
+          <tr><td><code>-e</code></td><td>Variable de entorno</td><td><code>-e NODE_ENV=production</code></td></tr>
+          <tr><td><code>--name</code></td><td>Nombre del contenedor</td><td><code>--name mi-api</code></td></tr>
+          <tr><td><code>--rm</code></td><td>Borrar al terminar</td><td><code>--rm</code></td></tr>
+          <tr><td><code>--network</code></td><td>Red a la que conectar</td><td><code>--network mi-red</code></td></tr>
+          <tr><td><code>-it</code></td><td>Terminal interactiva</td><td><code>-it bash</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DOCKERFILE -->
+  <section class="section" id="dockerfile">
+    <div class="section-header">
+      <span class="section-tag">06</span>
+      <h2>Dockerfile</h2>
+    </div>
+
+    <p>El Dockerfile es el <strong>blueprint</strong> de tu imagen. Cada instrucción genera una capa cacheada.</p>
+
+    <h3>Ejemplo completo — App Node.js</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">Dockerfile <span>· Node.js production</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="cmt"># ── Stage 1: dependencias ───────────────────────</span>
+<span class="kw">FROM</span> node:<span class="str">20-alpine</span> <span class="kw">AS</span> deps
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> package*.json ./
+<span class="kw">RUN</span> npm ci <span class="flag">--only=production</span>
+
+<span class="cmt"># ── Stage 2: build ──────────────────────────────</span>
+<span class="kw">FROM</span> node:<span class="str">20-alpine</span> <span class="kw">AS</span> builder
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> . .
+<span class="kw">COPY</span> --from=deps /app/node_modules ./node_modules
+<span class="kw">RUN</span> npm run build
+
+<span class="cmt"># ── Stage 3: producción (imagen mínima) ─────────</span>
+<span class="kw">FROM</span> node:<span class="str">20-alpine</span>
+<span class="kw">WORKDIR</span> /app
+<span class="kw">ENV</span> NODE_ENV=<span class="str">production</span>
+<span class="kw">COPY</span> --from=builder /app/dist ./dist
+<span class="kw">COPY</span> --from=deps  /app/node_modules ./node_modules
+<span class="kw">EXPOSE</span> 3000
+<span class="kw">USER</span> node                       <span class="cmt"># no root</span>
+<span class="kw">CMD</span> [<span class="str">"node"</span>, <span class="str">"dist/index.js"</span>]</pre>
+    </div>
+
+    <h3>Instrucciones Dockerfile</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Instrucción</th><th>Propósito</th></tr></thead>
+        <tbody>
+          <tr><td><code>FROM</code></td><td>Imagen base de partida</td></tr>
+          <tr><td><code>WORKDIR</code></td><td>Directorio de trabajo</td></tr>
+          <tr><td><code>COPY</code></td><td>Copia ficheros del host a la imagen</td></tr>
+          <tr><td><code>ADD</code></td><td>Como COPY pero acepta URLs y descomprime tarballs</td></tr>
+          <tr><td><code>RUN</code></td><td>Ejecuta un comando y genera capa</td></tr>
+          <tr><td><code>ENV</code></td><td>Define variables de entorno</td></tr>
+          <tr><td><code>ARG</code></td><td>Variable solo en tiempo de build</td></tr>
+          <tr><td><code>EXPOSE</code></td><td>Documenta el puerto (no lo abre)</td></tr>
+          <tr><td><code>USER</code></td><td>Usuario que ejecuta CMD</td></tr>
+          <tr><td><code>CMD</code></td><td>Comando por defecto (sobreescribible)</td></tr>
+          <tr><td><code>ENTRYPOINT</code></td><td>Punto de entrada fijo</td></tr>
+          <tr><td><code>VOLUME</code></td><td>Declara punto de montaje</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Construir y etiquetar</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">bash <span>· build</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="prompt">$</span> <span class="cmd">docker</span> build <span class="flag">-t</span> mi-app:<span class="str">1.0</span> .
+<span class="prompt">$</span> <span class="cmd">docker</span> build <span class="flag">-t</span> mi-app:<span class="str">latest</span> <span class="flag">--no-cache</span> .
+<span class="prompt">$</span> <span class="cmd">docker</span> build <span class="flag">--build-arg</span> PORT=<span class="str">4000</span> <span class="flag">-t</span> mi-app .
+<span class="prompt">$</span> <span class="cmd">docker</span> tag mi-app:<span class="str">1.0</span> ghcr.io/usuario/mi-app:<span class="str">1.0</span></pre>
+    </div>
+
+    <div class="callout tip">
+      <div class="callout-icon">💡</div>
+      <div class="callout-text"><strong>.dockerignore:</strong> Igual que .gitignore pero para Docker. Añade <code>node_modules</code>, <code>.git</code>, <code>*.log</code> para no incluirlos en el contexto de build y acelerar el proceso.</div>
+    </div>
+  </section>
+
+  <!-- REDES -->
+  <section class="section" id="redes">
+    <div class="section-header">
+      <span class="section-tag">07</span>
+      <h2>Redes</h2>
+    </div>
+
+    <p>Docker crea redes virtuales para que los contenedores se comuniquen entre sí o con el exterior.</p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">🌉</div>
+        <h4>bridge</h4>
+        <p>Red por defecto. Contenedores aislados, se accede por IP o nombre.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏠</div>
+        <h4>host</h4>
+        <p>Usa la red del host directamente. Máximo rendimiento, sin aislamiento.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">❌</div>
+        <h4>none</h4>
+        <p>Sin red. El contenedor está completamente aislado.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔀</div>
+        <h4>overlay</h4>
+        <p>Conecta contenedores en distintos hosts (Docker Swarm).</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">bash <span>· gestión de redes</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="cmt"># Crear red personalizada</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> network create mi-red
+
+<span class="cmt"># Conectar contenedor a red</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> run <span class="flag">--network</span> mi-red <span class="flag">--name</span> api mi-app
+
+<span class="cmt"># Los contenedores en la misma red se ven por nombre:</span>
+<span class="cmt"># desde "api" se puede hacer fetch("http://db:5432")</span>
+
+<span class="cmt"># Listar / inspeccionar</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> network ls
+<span class="prompt">$</span> <span class="cmd">docker</span> network inspect mi-red
+
+<span class="cmt"># Conectar contenedor ya activo</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> network connect mi-red otro-contenedor</pre>
+    </div>
+  </section>
+
+  <!-- VOLÚMENES -->
+  <section class="section" id="volumenes">
+    <div class="section-header">
+      <span class="section-tag">08</span>
+      <h2>Volúmenes</h2>
+    </div>
+
+    <p>Los contenedores son efímeros: al borrarlos, sus datos desaparecen. Los <strong>volúmenes</strong> persisten los datos fuera del contenedor.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tipo</th><th>Sintaxis</th><th>Cuándo usarlo</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge blue">Named Volume</span></td><td><code>-v nombre:/ruta</code></td><td>Datos de producción (BD, uploads)</td></tr>
+          <tr><td><span class="badge green">Bind Mount</span></td><td><code>-v ./local:/ruta</code></td><td>Desarrollo local (hot reload)</td></tr>
+          <tr><td><span class="badge yellow">tmpfs</span></td><td><code>--tmpfs /ruta</code></td><td>Datos temporales en memoria</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">bash <span>· volúmenes</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="cmt"># Named volume — datos persistentes</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> volume create db-data
+<span class="prompt">$</span> <span class="cmd">docker</span> run <span class="flag">-v</span> db-data:/var/lib/postgresql/data postgres:<span class="str">16</span>
+
+<span class="cmt"># Bind mount — desarrollo</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> run <span class="flag">-v</span> $(pwd):/app <span class="flag">-w</span> /app node:<span class="str">20</span> npm run dev
+
+<span class="cmt"># Listar / inspeccionar volúmenes</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> volume ls
+<span class="prompt">$</span> <span class="cmd">docker</span> volume inspect db-data
+
+<span class="cmt"># Backup de un volumen</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> run <span class="flag">--rm</span> <span class="flag">-v</span> db-data:/data <span class="flag">-v</span> $(pwd):/backup \
+  alpine tar czf /backup/db-backup.tar.gz <span class="flag">-C</span> /data .
+
+<span class="cmt"># Eliminar volúmenes no usados</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> volume prune</pre>
+    </div>
+  </section>
+
+  <!-- COMPOSE -->
+  <section class="section" id="compose">
+    <div class="section-header">
+      <span class="section-tag">09</span>
+      <h2>Docker Compose</h2>
+    </div>
+
+    <p>Docker Compose orquesta múltiples contenedores con un único archivo YAML. Ideal para stacks completos: API + BD + Redis + proxy.</p>
+
+    <h3>Ejemplo — Stack web completo</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">yaml <span>· docker-compose.yml</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="kw">services</span>:
+
+  <span class="kw">api</span>:
+    <span class="kw">build</span>:
+      <span class="kw">context</span>: .
+      <span class="kw">dockerfile</span>: Dockerfile
+    <span class="kw">ports</span>:
+      - <span class="str">"3000:3000"</span>
+    <span class="kw">environment</span>:
+      - DATABASE_URL=postgresql://user:pass@db:5432/mydb
+      - REDIS_URL=redis://cache:6379
+    <span class="kw">depends_on</span>:
+      db:
+        <span class="kw">condition</span>: service_healthy
+    <span class="kw">volumes</span>:
+      - .:/app                  <span class="cmt"># hot reload en dev</span>
+      - /app/node_modules
+    <span class="kw">networks</span>:
+      - backend
+
+  <span class="kw">db</span>:
+    <span class="kw">image</span>: postgres:<span class="str">16-alpine</span>
+    <span class="kw">volumes</span>:
+      - db-data:/var/lib/postgresql/data
+    <span class="kw">environment</span>:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: mydb
+    <span class="kw">healthcheck</span>:
+      test: [<span class="str">"CMD-SHELL"</span>, <span class="str">"pg_isready -U user"</span>]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    <span class="kw">networks</span>:
+      - backend
+
+  <span class="kw">cache</span>:
+    <span class="kw">image</span>: redis:<span class="str">7-alpine</span>
+    <span class="kw">networks</span>:
+      - backend
+
+<span class="kw">volumes</span>:
+  db-data:
+
+<span class="kw">networks</span>:
+  backend:</pre>
+    </div>
+
+    <h3>Comandos Compose</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">bash <span>· compose</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="cmt"># Levantar todos los servicios</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> compose up <span class="flag">-d</span>
+
+<span class="cmt"># Construir y levantar</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> compose up <span class="flag">--build -d</span>
+
+<span class="cmt"># Ver estado</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> compose ps
+
+<span class="cmt"># Logs de todos / de uno</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> compose logs <span class="flag">-f</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> compose logs <span class="flag">-f</span> api
+
+<span class="cmt"># Ejecutar comando en un servicio</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> compose exec api sh
+
+<span class="cmt"># Parar sin borrar datos</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> compose stop
+
+<span class="cmt"># Parar y borrar contenedores</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> compose down
+
+<span class="cmt"># Parar y borrar TODO (volúmenes también)</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> compose down <span class="flag">-v</span>
+
+<span class="cmt"># Escalar un servicio</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> compose up <span class="flag">--scale</span> api=3</pre>
+    </div>
+  </section>
+
+  <!-- REGISTRY -->
+  <section class="section" id="registry">
+    <div class="section-header">
+      <span class="section-tag">10</span>
+      <h2>Registry / Docker Hub</h2>
+    </div>
+
+    <p>Un <strong>registry</strong> es un servidor que almacena y distribuye imágenes Docker. El público por defecto es <strong>Docker Hub</strong>.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">bash <span>· publicar imagen</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="cmt"># Login en Docker Hub</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> login
+
+<span class="cmt"># Etiquetar para el registry</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> tag mi-app:<span class="str">1.0</span> tuusuario/mi-app:<span class="str">1.0</span>
+
+<span class="cmt"># Subir imagen</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> push tuusuario/mi-app:<span class="str">1.0</span>
+
+<span class="cmt"># ── GitHub Container Registry (GHCR) ────────────</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> login ghcr.io <span class="flag">-u</span> usuario <span class="flag">-p</span> $GITHUB_TOKEN
+<span class="prompt">$</span> <span class="cmd">docker</span> tag mi-app ghcr.io/usuario/mi-app:<span class="str">latest</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> push ghcr.io/usuario/mi-app:<span class="str">latest</span>
+
+<span class="cmt"># Registry local (para uso interno)</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> run <span class="flag">-d</span> <span class="flag">-p</span> 5000:5000 registry:<span class="str">2</span>
+<span class="prompt">$</span> <span class="cmd">docker</span> tag mi-app localhost:5000/mi-app
+<span class="prompt">$</span> <span class="cmd">docker</span> push localhost:5000/mi-app</pre>
+    </div>
+  </section>
+
+  <!-- CHEATSHEET -->
+  <section class="section" id="cheatsheet">
+    <div class="section-header">
+      <span class="section-tag">11</span>
+      <h2>⚡ Cheat Sheet</h2>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-lang">bash <span>· referencia rápida completa</span></div>
+        <button class="copy-btn" onclick="copyCode(this)">📋 Copiar</button>
+      </div>
+      <pre><span class="cmt">## ── CONTENEDORES ─────────────────────────────────</span>
+docker run -d -p 80:80 --name c nginx  <span class="cmt"># crear</span>
+docker ps / docker ps -a               <span class="cmt"># listar</span>
+docker logs -f c                       <span class="cmt"># logs en vivo</span>
+docker exec -it c sh                   <span class="cmt"># entrar</span>
+docker stop c / start c / restart c    <span class="cmt"># control</span>
+docker rm -f c                         <span class="cmt"># eliminar</span>
+docker inspect c                       <span class="cmt"># detalles JSON</span>
+docker stats                           <span class="cmt"># CPU/RAM</span>
+docker top c                           <span class="cmt"># procesos</span>
+docker cp c:/etc/nginx.conf .          <span class="cmt"># copiar fichero</span>
+
+<span class="cmt">## ── IMÁGENES ──────────────────────────────────────</span>
+docker images / docker image ls        <span class="cmt"># listar</span>
+docker pull nginx:alpine               <span class="cmt"># descargar</span>
+docker build -t app:1.0 .              <span class="cmt"># construir</span>
+docker tag app:1.0 user/app:1.0        <span class="cmt"># etiquetar</span>
+docker push user/app:1.0               <span class="cmt"># subir</span>
+docker rmi app:1.0                     <span class="cmt"># eliminar</span>
+docker image prune -a                  <span class="cmt"># limpiar</span>
+docker save app:1.0 | gzip > app.tar   <span class="cmt"># exportar</span>
+docker load < app.tar                  <span class="cmt"># importar</span>
+
+<span class="cmt">## ── VOLÚMENES ─────────────────────────────────────</span>
+docker volume create datos             <span class="cmt"># crear</span>
+docker volume ls                       <span class="cmt"># listar</span>
+docker volume inspect datos            <span class="cmt"># inspeccionar</span>
+docker volume rm datos                 <span class="cmt"># eliminar</span>
+docker volume prune                    <span class="cmt"># limpiar</span>
+
+<span class="cmt">## ── REDES ─────────────────────────────────────────</span>
+docker network create mi-red           <span class="cmt"># crear</span>
+docker network ls                      <span class="cmt"># listar</span>
+docker network connect mi-red c        <span class="cmt"># conectar</span>
+docker network disconnect mi-red c     <span class="cmt"># desconectar</span>
+docker network rm mi-red               <span class="cmt"># eliminar</span>
+
+<span class="cmt">## ── LIMPIEZA TOTAL ────────────────────────────────</span>
+docker system prune -af --volumes      <span class="cmt"># ⚠️ todo</span>
+docker system df                       <span class="cmt"># uso de disco</span></pre>
+    </div>
+  </section>
+
+  <!-- BUENAS PRÁCTICAS -->
+  <section class="section" id="buenas-practicas">
+    <div class="section-header">
+      <span class="section-tag">12</span>
+      <h2>Buenas prácticas</h2>
+    </div>
+
+    <ul class="steps">
+      <li>
+        <div>
+          <strong>Usa imágenes Alpine o Distroless</strong>
+          <span>Prefiere <code>node:20-alpine</code> sobre <code>node:20</code>. Menos de 5MB vs 200MB. Menor superficie de ataque.</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Multi-stage builds</strong>
+          <span>Separa la fase de compilación de la de producción. La imagen final solo contiene lo estrictamente necesario para ejecutar.</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Un proceso por contenedor</strong>
+          <span>No corras Nginx + Node + Cron en el mismo contenedor. Usa Compose para separar responsabilidades.</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>No corras como root</strong>
+          <span>Añade <code>USER node</code> (o crea un usuario dedicado) en tu Dockerfile para reducir el impacto de exploits.</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Usa .dockerignore</strong>
+          <span>Excluye <code>node_modules</code>, <code>.git</code>, <code>*.env</code>, <code>*.log</code>. Builds más rápidos, imágenes más limpias.</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Ordena las capas de más a menos cambiante</strong>
+          <span>Primero instala dependencias (<code>COPY package.json && RUN npm ci</code>), luego copia el código fuente. Así se cachea <code>npm ci</code> mientras editas el código.</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Nunca pongas secretos en imágenes</strong>
+          <span>Usa variables de entorno (<code>-e</code>), archivos <code>.env</code> no versionados, o Docker Secrets en Swarm/K8s. Jamás un <code>ENV API_KEY=…</code> en el Dockerfile.</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Configura healthchecks</strong>
+          <span>Añade <code>HEALTHCHECK CMD wget -q --spider http://localhost:3000/health</code> para que Docker y Compose sepan si el servicio está listo de verdad.</span>
+        </div>
+      </li>
+    </ul>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-text"><strong>docker system prune -af --volumes</strong> borra absolutamente todo: contenedores parados, imágenes sin tag, redes no usadas y volúmenes. Úsalo solo en desarrollo.</div>
+    </div>
+
+    <div class="callout danger">
+      <div class="callout-icon">🚫</div>
+      <div class="callout-text"><strong>No uses :latest en producción.</strong> Pinea las versiones exactas (<code>postgres:16.3-alpine</code>) para garantizar reproducibilidad entre despliegues y facilitar rollbacks.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>🐳 Docker Guide · Jo · 2025</span>
+  <span>Basado en Docker Engine <a href="#">v26</a></span>
+</footer>
+
+<script>
+  // Copy to clipboard
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    const text = pre.innerText.replace(/^\$ /gm, '');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✅ Copiado';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '📋 Copiar';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  // Active nav on scroll
+  const sections = document.querySelectorAll('.section');
+  const navLinks = document.querySelectorAll('nav#sidebar a');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const id = entry.target.id;
+        const active = document.querySelector(`nav#sidebar a[href="#${id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
